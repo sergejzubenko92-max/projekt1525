@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Книги</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="books-page">
+    <a href="index.html" class="back">Назад</a>
+    <h1>Книги</h1>
+    <div class="books-bar">
+        <input type="text" id="search-input" class="search-input" placeholder="Поиск по названию, автору или жанру..." oninput="filterBooks()">
+        <button id="btn-add" class="btn-add" style="display:none;" onclick="addBook()">+ Добавить книгу</button>
+    </div>
+    <div class="books-box">
+        <div class="table-scroll books-scroll">
+            <table id="books-table">
+                <tr>
+                    <th>ID</th>
+                    <th>Автор</th>
+                    <th>Название</th>
+                    <th>Жанр</th>
+                    <th>В наличии</th>
+                    <th>Статус</th>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+var defBooks=[
+    [1,'Пушкин','Капитанская дочка','Классика',5,'Доступна'],
+    [2,'Достоевский','Преступление и наказание','Роман',0,'Нет в наличии'],
+    [3,'Толстой','Война и мир','Эпос',2,'Доступна'],
+    [4,'Оруэлл','1984','Антиутопия',1,'Доступна'],
+    [5,'Булгаков','Мастер и Маргарита','Роман',3,'Доступна'],
+    [6,'Роулинг','Гарри Поттер','Фэнтези',4,'Доступна'],
+    [7,'Толкин','Властелин колец','Фэнтези',2,'Доступна'],
+    [8,'Чехов','Вишнёвый сад','Пьеса',6,'Доступна'],
+    [9,'Гоголь','Мёртвые души','Поэма',3,'Доступна'],
+    [10,'Тургенев','Отцы и дети','Роман',0,'Нет в наличии'],
+    [11,'Хаксли','О дивный новый мир','Антиутопия',2,'Доступна'],
+    [12,'Кафка','Процесс','Абсурдизм',1,'Доступна'],
+    [13,'Маркес','Сто лет одиночества','Магический реализм',2,'Доступна'],
+    [14,'Камю','Посторонний','Экзистенциализм',0,'Нет в наличии'],
+    [15,'Сапковский','Ведьмак','Фэнтези',3,'Доступна'],
+    [16,'Мартин','Игра престолов','Фэнтези',1,'Доступна'],
+    [17,'Толстой','Анна Каренина','Роман',4,'Доступна'],
+    [18,'Достоевский','Идиот','Роман',2,'Доступна']
+]
+if (localStorage.getItem('books')==null){localStorage.setItem('books', JSON.stringify(defBooks))}
+var books=JSON.parse(localStorage.getItem('books'))
+
+function showBooks() {
+    var table=document.getElementById('books-table')
+    var old=table.querySelectorAll('tr.book-row')
+    var i=0
+    while (i<old.length){old[i].remove();i=i+1}
+    var j=0
+    while (j<books.length) {
+        var tr=document.createElement('tr')
+        tr.className='book-row'
+        tr.innerHTML='<td>'+books[j][0]+'</td><td>'+books[j][1]+'</td><td>'+books[j][2]+'</td><td>'+books[j][3]+'</td><td>'+books[j][4]+'</td><td>'+books[j][5]+'</td>'
+        table.appendChild(tr)
+        j=j+1
+    }
+}
+
+function filterBooks() {
+    var q=document.getElementById('search-input').value.toLowerCase()
+    var rows=document.querySelectorAll('#books-table tr.book-row')
+    var i=0
+    while (i<rows.length) {
+        var a=rows[i].cells[1].textContent.toLowerCase()
+        var t=rows[i].cells[2].textContent.toLowerCase()
+        var g=rows[i].cells[3].textContent.toLowerCase()
+        if (a.includes(q)||t.includes(q)||g.includes(q)){rows[i].style.display=''}
+        else{rows[i].style.display='none'}
+        i=i+1
+    }
+}
+
+function addBook() {
+    var author=prompt('Автор:')
+    if (author==null||author==''){return}
+    var title=prompt('Название:')
+    if (title==null||title==''){return}
+    var genre=prompt('Жанр:')
+    if (genre==null||genre==''){return}
+    var count=prompt('Количество:')
+    if (count==null||count==''){return}
+    var status=''
+    if (count>0){status='Доступна'}else{status='Нет в наличии'}
+    var id=books.length+1
+    books.push([id,author,title,genre,count,status])
+    localStorage.setItem('books', JSON.stringify(books))
+    showBooks()
+}
+
+var user=JSON.parse(localStorage.getItem('currentUser'))
+if (user!=null&&user.role=='librarian'){document.getElementById('btn-add').style.display='inline-block'}
+showBooks()
+</script>
+</body>
+</html>

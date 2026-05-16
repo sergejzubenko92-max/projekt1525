@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Регистрация</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="form-page">
+    <div class="form-card">
+        <h1>Регистрация</h1>
+        <div class="form-group">
+            <label>ФИО</label>
+            <input type="text" id="fio" placeholder="Введите ФИО">
+        </div>
+        <div class="form-group">
+            <label>Номер читательского билета</label>
+            <input type="text" id="ticket" placeholder="Введите номер читательского билета">
+        </div>
+        <div class="form-group">
+            <label>Логин</label>
+            <input type="text" id="login" placeholder="Придумайте логин">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" id="password" placeholder="Придумайте пароль">
+        </div>
+        <div class="form-group">
+            <label>Роль</label>
+            <select id="role" style="padding: 10px 12px; border: 1px solid #bbb; border-radius: 4px; background: #f5f7fa; font-size: 14px;">
+                <option value="user">Читатель</option>
+                <option value="librarian">Библиотекарь</option>
+            </select>
+        </div>
+        <div id="error" style="color: red; margin-bottom: 10px; display: none;"></div>
+        <div class="form-buttons">
+            <a href="#" class="btn" onclick="register()">Создать</a>
+            <a href="index.html" class="btn">Назад</a>
+        </div>
+    </div>
+</div>
+<script>
+function register() {
+    var fio=document.getElementById('fio').value
+    var ticket=document.getElementById('ticket').value
+    var login=document.getElementById('login').value
+    var password=document.getElementById('password').value
+    var role=document.getElementById('role').value
+    if (fio==''){document.getElementById('error').style.display='block';document.getElementById('error').textContent='Заполните все поля';return}
+    if (ticket==''){document.getElementById('error').style.display='block';document.getElementById('error').textContent='Заполните все поля';return}
+    if (login==''){document.getElementById('error').style.display='block';document.getElementById('error').textContent='Заполните все поля';return}
+    if (password==''){document.getElementById('error').style.display='block';document.getElementById('error').textContent='Заполните все поля';return}
+    var allU=localStorage.getItem('users')
+    if (allU==null){allU='[]'}
+    var users=JSON.parse(allU)
+    var i=0
+    while (i<users.length) {
+        if (users[i].login==login) {
+            document.getElementById('error').style.display='block'
+            document.getElementById('error').textContent='Такой логин уже занят'
+            return
+        }
+        i=i+1
+    }
+    var newU={}
+    newU.fio=fio
+    newU.ticket=ticket
+    newU.login=login
+    newU.password=password
+    newU.role=role
+    newU.fine='0 руб'
+    users.push(newU)
+    localStorage.setItem('users', JSON.stringify(users))
+    localStorage.setItem('currentUser', JSON.stringify(newU))
+    window.location.href='profile.html'
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователи</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="profile">
+    <a href="index.html" class="back">Назад</a>
+
+    <h1>Пользователи</h1>
+    <ul class="user-list" id="user-list"></ul>
+</div>
+<script>
+var user=JSON.parse(localStorage.getItem('currentUser'))
+if (user==null||user.role!='librarian'){window.location.href='index.html'}
+var list=document.getElementById('user-list')
+var li1=document.createElement('li')
+li1.innerHTML='<a href="ivanov.html">Иванов Иван Иванович — билет № 100001</a>'
+list.appendChild(li1)
+var li2=document.createElement('li')
+li2.innerHTML='<a href="petrov.html">Петров Пётр Петрович — билет № 100002</a>'
+list.appendChild(li2)
+var li3=document.createElement('li')
+li3.innerHTML='<a href="sidorova.html">Сидорова Анна Сергеевна — билет № 100003</a>'
+list.appendChild(li3)
+var allU=localStorage.getItem('users')
+if (allU==null){allU='[]'}
+var users=JSON.parse(allU)
+var i=0
+while (i<users.length) {
+    if (users[i].role!='librarian') {
+        var li=document.createElement('li')
+        li.innerHTML='<a href="user-profile.html?login='+users[i].login+'">'+users[i].fio+' — билет № '+users[i].ticket+'</a>'
+        list.appendChild(li)
+    }
+    i=i+1
+}
+</script>
+</body>
+</html>

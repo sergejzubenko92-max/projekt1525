@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="profile">
+    <a href="index.html" class="back">Назад</a>
+
+    <h1>Профиль</h1>
+    <div class="top">
+        <div class="info">
+            <p id="fio">ФИО: —</p>
+            <p id="ticket">Номер читательского билета: —</p>
+            <p id="role-text">Статус: —</p>
+            <p id="fine">Штраф: —</p>
+        </div>
+        <div class="box" id="box-rec">
+            <h3>Рекомендованы к прочтению...</h3>
+            <div class="table-scroll">
+                <table>
+                    <tr>
+                        <th>Автор</th>
+                        <th>Книга</th>
+                        <th>Жанр</th>
+                    </tr>
+                    <tr>
+                        <td>Пушкин</td>
+                        <td>Капитанская дочка</td>
+                        <td>Классика</td>
+                    </tr>
+                    <tr>
+                        <td>Достоевский</td>
+                        <td>Преступление и наказание</td>
+                        <td>Роман</td>
+                    </tr>
+                    <tr>
+                        <td>Толстой</td>
+                        <td>Война и мир</td>
+                        <td>Эпос</td>
+                    </tr>
+                    <tr>
+                        <td>Булгаков</td>
+                        <td>Мастер и Маргарита</td>
+                        <td>Роман</td>
+                    </tr>
+                    <tr>
+                        <td>Оруэлл</td>
+                        <td>1984</td>
+                        <td>Антиутопия</td>
+                    </tr>
+                    <tr>
+                        <td>Чехов</td>
+                        <td>Вишнёвый сад</td>
+                        <td>Пьеса</td>
+                    </tr>
+                    <tr>
+                        <td>Гоголь</td>
+                        <td>Мёртвые души</td>
+                        <td>Поэма</td>
+                    </tr>
+                    <tr>
+                        <td>Тургенев</td>
+                        <td>Отцы и дети</td>
+                        <td>Роман</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="box" id="box-give" style="display:none;">
+            <h3>Выдать книгу</h3>
+            <div style="margin-top: 10px;">
+                <div class="form-group">
+                    <label>Читатель (билет №)</label>
+                    <input type="text" id="give-ticket" placeholder="Номер билета">
+                </div>
+                <div class="form-group">
+                    <label>Книга (название)</label>
+                    <input type="text" id="give-book" placeholder="Название книги">
+                </div>
+                <div class="form-group">
+                    <label>Срок (дней)</label>
+                    <input type="text" id="give-days" placeholder="Например: 14">
+                </div>
+                <div id="give-msg" style="margin-bottom: 10px; display:none;"></div>
+                <button class="btn-add" onclick="issueBook()">Выдать</button>
+            </div>
+        </div>
+    </div>
+    <div class="bottom" id="tables">
+        <div class="box">
+            <h3>Взятые книги...</h3>
+            <div class="table-scroll">
+                <table id="tbl-taken">
+                    <tr>
+                        <th>Срок</th>
+                        <th>Дата</th>
+                        <th>Книга</th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="box">
+            <h3>История пользователя</h3>
+            <div class="table-scroll">
+                <table id="tbl-history">
+                    <tr>
+                        <th>Тип</th>
+                        <th>Дата</th>
+                        <th>Книга</th>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+var user=JSON.parse(localStorage.getItem('currentUser'))
+if (user!=null) {
+    document.getElementById('fio').textContent='ФИО: '+user.fio
+    document.getElementById('ticket').textContent='Номер читательского билета: '+user.ticket
+    document.getElementById('fine').textContent='Штраф: '+user.fine
+    if (user.role=='librarian') {
+        document.getElementById('role-text').textContent='Статус: Библиотекарь'
+        document.getElementById('fine').style.display='none'
+        document.getElementById('box-rec').style.display='none'
+        document.getElementById('tables').style.display='none'
+        document.getElementById('box-give').style.display='block'
+        var link=document.createElement('a')
+        link.href='librarian.html'
+        link.className='back'
+        link.textContent='Список пользователей'
+        link.style.marginLeft='16px'
+        document.querySelector('.back').after(link)
+    } else {
+        document.getElementById('role-text').textContent='Статус: Читатель'
+        var taken=user.taken
+        if (taken==null){taken=[]}
+        var i=0
+        while (i<taken.length) {
+            var tr=document.createElement('tr')
+            tr.innerHTML='<td>'+taken[i].days+'</td><td>'+taken[i].date+'</td><td>'+taken[i].book+'</td>'
+            document.getElementById('tbl-taken').appendChild(tr)
+            i=i+1
+        }
+        var history=user.history
+        if (history==null){history=[]}
+        var j=0
+        while (j<history.length) {
+            var tr2=document.createElement('tr')
+            tr2.innerHTML='<td>'+history[j].type+'</td><td>'+history[j].date+'</td><td>'+history[j].book+'</td>'
+            document.getElementById('tbl-history').appendChild(tr2)
+            j=j+1
+        }
+    }
+}
+
+function issueBook() {
+    var ticket=document.getElementById('give-ticket').value
+    var bookName=document.getElementById('give-book').value
+    var days=document.getElementById('give-days').value
+    var msg=document.getElementById('give-msg')
+    if (ticket==''){msg.style.display='block';msg.style.color='red';msg.textContent='Заполните все поля';return}
+    if (bookName==''){msg.style.display='block';msg.style.color='red';msg.textContent='Заполните все поля';return}
+    if (days==''){msg.style.display='block';msg.style.color='red';msg.textContent='Заполните все поля';return}
+    var books=JSON.parse(localStorage.getItem('books'))
+    if (books==null){books=[]}
+    var bFound=false
+    var i=0
+    while (i<books.length) {
+        if (books[i][2].toLowerCase()==bookName.toLowerCase()) {
+            if (books[i][4]<=0){msg.style.display='block';msg.style.color='red';msg.textContent='Книга недоступна';return}
+            books[i][4]=books[i][4]-1
+            if (books[i][4]==0){books[i][5]='Нет в наличии'}
+            bFound=true
+            break
+        }
+        i=i+1
+    }
+    if (bFound==false){msg.style.display='block';msg.style.color='red';msg.textContent='Книга не найдена';return}
+    localStorage.setItem('books', JSON.stringify(books))
+    var users=JSON.parse(localStorage.getItem('users'))
+    if (users==null){users=[]}
+    var today=new Date()
+    var d=today.getDate()
+    var m=today.getMonth()+1
+    var y=today.getFullYear()
+    if (d<10){d='0'+d}
+    if (m<10){m='0'+m}
+    var date=d+'.'+m+'.'+y
+    var uFound=false
+    var j=0
+    while (j<users.length) {
+        if (users[j].ticket==ticket) {
+            if (users[j].taken==null){users[j].taken=[]}
+            if (users[j].history==null){users[j].history=[]}
+            var tItem={}
+            tItem.days=days+' дней'
+            tItem.date=date
+            tItem.book=bookName
+            var hItem={}
+            hItem.type='Взял'
+            hItem.date=date
+            hItem.book=bookName
+            users[j].taken.push(tItem)
+            users[j].history.push(hItem)
+            uFound=true
+            localStorage.setItem('users', JSON.stringify(users))
+            break
+        }
+        j=j+1
+    }
+    msg.style.display='block'
+    msg.style.color='green'
+    if (uFound==true){msg.textContent='Книга выдана. Количество обновлено.'}
+    else{msg.textContent='Книга выдана, но читатель с таким билетом не найден в системе.'}
+    document.getElementById('give-ticket').value=''
+    document.getElementById('give-book').value=''
+    document.getElementById('give-days').value=''
+}
+</script>
+</body>
+</html>
